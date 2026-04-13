@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>GREEN-API Console</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --bg:        #0d0f0e;
+    --surface:   #141714;
+    --card:      #1a1e1a;
+    --border:    #2a302a;
+    --accent:    #22c55e;
+    --accent-dim:#16a34a;
+    --accent-glow: rgba(34,197,94,.18);
+    --text:      #e2e8e2;
+    --muted:     #6b7c6b;
+    --danger:    #f87171;
+    --mono:      'JetBrains Mono', monospace;
+    --sans:      'Syne', sans-serif;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--mono);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* ── Header ── */
+  header {
+    border-bottom: 1px solid var(--border);
+    padding: 0 2rem;
+    height: 56px;
+    display: flex;
+    align-items: center;
+    gap: 1.2rem;
+    background: var(--surface);
+    position: sticky;
+    top: 0;
+    z-index: 10;
+  }
+
+  .logo {
+    font-family: var(--sans);
+    font-weight: 800;
+    font-size: 1.1rem;
+    letter-spacing: -.02em;
+    display: flex;
+    align-items: center;
+    gap: .5rem;
+  }
+
+  .logo-dot {
+    width: 10px; height: 10px;
+    border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 0 8px var(--accent);
+    animation: pulse 2.4s ease-in-out infinite;
+  }
+
+  @keyframes pulse {
+    0%,100% { opacity:1; transform:scale(1); }
+    50%      { opacity:.5; transform:scale(.85); }
+  }
+
+  .badge {
+    font-size: .68rem;
+    background: var(--accent-glow);
+    border: 1px solid var(--accent-dim);
+    color: var(--accent);
+    padding: 2px 8px;
+    border-radius: 99px;
+    font-weight: 600;
+    letter-spacing: .06em;
+  }
+
+  /* ── Main layout ── */
+  main {
+    flex: 1;
+    display: grid;
+    grid-template-columns: 420px 1fr;
+    gap: 0;
+    max-width: 1200px;
+    width: 100%;
+    margin: 0 auto;
+    padding: 2.5rem 2rem;
+    gap: 2rem;
+  }
+
+  /* ── Sections ── */
+  .controls { display: flex; flex-direction: column; gap: 1.4rem; }
+
+  .section-label {
+    font-size: .68rem;
+    font-weight: 600;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: .6rem;
+  }
+
+  /* ── Card ── */
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 1.4rem;
+    display: flex;
+    flex-direction: column;
+    gap: .85rem;
+    transition: border-color .2s;
+  }
+  .card:hover { border-color: #3a443a; }
+
+  .card-title {
+    font-family: var(--sans);
+    font-weight: 700;
+    font-size: .9rem;
+    color: var(--accent);
+    display: flex;
+    align-items: center;
+    gap: .5rem;
+  }
+  .card-title::before {
+    content: '';
+    display: inline-block;
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--accent);
+  }
+
+  /* ── Inputs ── */
+  input[type="text"], input[type="url"], textarea.input-area {
+    width: 100%;
+    background: #0d0f0e;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    color: var(--text);
+    font-family: var(--mono);
+    font-size: .8rem;
+    padding: .6rem .85rem;
+    outline: none;
+    transition: border-color .2s, box-shadow .2s;
+    resize: none;
+  }
+  input[type="text"]:focus,
+  input[type="url"]:focus,
+  textarea.input-area:focus {
+    border-color: var(--accent-dim);
+    box-shadow: 0 0 0 3px var(--accent-glow);
+  }
+  input::placeholder, textarea::placeholder { color: var(--muted); }
+
+  /* ── Button ── */
+  .btn {
+    cursor: pointer;
+    background: transparent;
+    border: 1px solid var(--accent-dim);
+    color: var(--accent);
+    font-family: var(--mono);
+    font-size: .8rem;
+    font-weight: 600;
+    letter-spacing: .04em;
+    padding: .6rem 1.2rem;
+    border-radius: 6px;
+    width: 100%;
+    transition: background .18s, box-shadow .18s, transform .1s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: .5rem;
+    position: relative;
+    overflow: hidden;
+  }
+  .btn:hover {
+    background: var(--accent-glow);
+    box-shadow: 0 0 12px var(--accent-glow);
+  }
+  .btn:active { transform: scale(.98); }
+  .btn:disabled {
+    opacity: .5;
+    cursor: not-allowed;
+    transform: none;
+  }
+  .btn.loading::after {
+    content: '';
+    width: 13px; height: 13px;
+    border: 2px solid var(--accent-dim);
+    border-top-color: var(--accent);
+    border-radius: 50%;
+    animation: spin .7s linear infinite;
+    margin-left: .4rem;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* ── Response panel ── */
+  .response-panel {
+    position: sticky;
+    top: 76px;
+    height: calc(100vh - 100px);
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  .response-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .response-title {
+    font-family: var(--sans);
+    font-weight: 700;
+    font-size: .9rem;
+    color: var(--text);
+    display: flex; align-items: center; gap: .6rem;
+  }
+
+  .method-tag {
+    font-size: .65rem;
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-weight: 700;
+    letter-spacing: .08em;
+    display: none;
+  }
+  .method-tag.get  { background: rgba(59,130,246,.2); color:#60a5fa; border:1px solid rgba(59,130,246,.3); }
+  .method-tag.post { background: rgba(168,85,247,.2); color:#c084fc; border:1px solid rgba(168,85,247,.3); }
+  .method-tag.show { display: inline-block; }
+
+  #clearBtn {
+    background: none;
+    border: none;
+    color: var(--muted);
+    cursor: pointer;
+    font-family: var(--mono);
+    font-size: .72rem;
+    padding: 3px 8px;
+    border-radius: 4px;
+    transition: color .2s;
+  }
+  #clearBtn:hover { color: var(--text); }
+
+  #responseBox {
+    flex: 1;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    color: var(--accent);
+    font-family: var(--mono);
+    font-size: .8rem;
+    line-height: 1.7;
+    padding: 1.4rem;
+    resize: none;
+    outline: none;
+    overflow-y: auto;
+    white-space: pre;
+  }
+
+  #responseBox.error { color: var(--danger); }
+
+  .status-bar {
+    display: flex;
+    align-items: center;
+    gap: .6rem;
+    font-size: .7rem;
+    color: var(--muted);
+  }
+  .status-dot {
+    width: 6px; height: 6px; border-radius: 50%;
+    background: var(--muted);
+    transition: background .3s;
+  }
+  .status-dot.ok    { background: var(--accent); box-shadow: 0 0 5px var(--accent); }
+  .status-dot.error { background: var(--danger); }
+  .status-dot.loading { background: #facc15; animation: pulse 1s infinite; }
+
+  /* ── Footer ── */
+  footer {
+    text-align: center;
+    padding: 1.2rem;
+    font-size: .7rem;
+    color: var(--muted);
+    border-top: 1px solid var(--border);
+  }
+  footer a { color: var(--accent); text-decoration: none; }
+
+  @media (max-width: 760px) {
+    main { grid-template-columns: 1fr; }
+    .response-panel { position: static; height: 420px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo"><div class="logo-dot"></div>GREEN-API Console</div>
+  <span class="badge">WhatsApp Gateway</span>
+</header>
+
+<main>
+  <!-- ── LEFT COLUMN ── -->
+  <div class="controls">
+
+    <!-- Connection -->
+    <div>
+      <p class="section-label">// Connection</p>
+      <div class="card">
+        <div class="card-title">Instance credentials</div>
+        <input type="text" id="idInstance"       placeholder="idInstance"        autocomplete="off" />
+        <input type="text" id="apiTokenInstance" placeholder="ApiTokenInstance"  autocomplete="off" />
+        <input type="url"  id="apiUrl"           placeholder="apiUrl (default: https://api.green-api.com)" autocomplete="off" />
+      </div>
+    </div>
+
+    <!-- Instance methods -->
+    <div>
+      <p class="section-label">// Instance methods</p>
+      <div class="card">
+        <div class="card-title">Settings &amp; State</div>
+        <button class="btn" id="btnGetSettings"      onclick="callGetSettings()">getSettings</button>
+        <button class="btn" id="btnGetStateInstance" onclick="callGetStateInstance()">getStateInstance</button>
+      </div>
+    </div>
+
+    <!-- sendMessage -->
+    <div>
+      <p class="section-label">// Messaging</p>
+      <div class="card">
+        <div class="card-title">sendMessage</div>
+        <input type="text" id="msgPhone"   placeholder="Phone number (e.g. 77771234567)" />
+        <textarea class="input-area" id="msgText" rows="3" placeholder="Hello World!"></textarea>
+        <button class="btn" id="btnSendMessage" onclick="callSendMessage()">sendMessage</button>
+      </div>
+
+      <!-- sendFileByUrl -->
+      <div class="card" style="margin-top:1.4rem">
+        <div class="card-title">sendFileByUrl</div>
+        <input type="text"  id="filePhone" placeholder="Phone number (e.g. 77771234567)" />
+        <input type="url"   id="fileUrl"   placeholder="https://my.site.com/img/horse.png" />
+        <button class="btn" id="btnSendFile" onclick="callSendFileByUrl()">sendFileByUrl</button>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ── RIGHT COLUMN ── -->
+  <div class="response-panel">
+    <div class="response-header">
+      <div class="response-title">
+        Ответ:
+        <span class="method-tag get"  id="tagGet">GET</span>
+        <span class="method-tag post" id="tagPost">POST</span>
+      </div>
+      <button id="clearBtn" onclick="clearResponse()">clear ✕</button>
+    </div>
+    <textarea id="responseBox" readonly placeholder="// Response will appear here..."></textarea>
+    <div class="status-bar">
+      <div class="status-dot" id="statusDot"></div>
+      <span id="statusText">Idle</span>
+    </div>
+  </div>
+</main>
+
+<footer>GREEN-API © 2025 &nbsp;·&nbsp; <a href="https://green-api.com/docs/" target="_blank">Documentation</a></footer>
+
+<script>
+  const DEFAULT_BASE = 'https://api.green-api.com';
+  const STORAGE_KEY = 'green-api-creds';
+
+  const credFields = ['idInstance', 'apiTokenInstance', 'apiUrl'];
+
+  function saveCreds() {
+    const data = Object.fromEntries(
+      credFields.map(k => [k, document.getElementById(k).value.trim()])
+    );
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+  }
+
+  function loadCreds() {
+    try {
+      const data = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+      credFields.forEach(k => {
+        if (data[k]) document.getElementById(k).value = data[k];
+      });
+    } catch {}
+  }
+
+  credFields.forEach(k =>
+    document.addEventListener('DOMContentLoaded', () => {
+      document.getElementById(k).addEventListener('change', saveCreds);
+    })
+  );
+  document.addEventListener('DOMContentLoaded', loadCreds);
+
+  function creds() {
+    const id    = document.getElementById('idInstance').value.trim();
+    const token = document.getElementById('apiTokenInstance').value.trim();
+    const base  = document.getElementById('apiUrl').value.trim() || DEFAULT_BASE;
+    if (!id || !token) throw new Error('Please fill in idInstance and ApiTokenInstance');
+    return { id, token, base: base.replace(/\/$/, '') };
+  }
+
+  function setStatus(state, text) {
+    const dot  = document.getElementById('statusDot');
+    const span = document.getElementById('statusText');
+    dot.className = 'status-dot ' + state;
+    span.textContent = text;
+  }
+
+  function showMethod(method) {
+    document.getElementById('tagGet').classList.toggle('show', method === 'GET');
+    document.getElementById('tagPost').classList.toggle('show', method === 'POST');
+  }
+
+  function setLoading(btnId, on) {
+    const btn = document.getElementById(btnId);
+    btn.disabled = on;
+    btn.classList.toggle('loading', on);
+  }
+
+  function displayResponse(data, isError) {
+    const box = document.getElementById('responseBox');
+    box.value = typeof data === 'string' ? data : JSON.stringify(data, null, 2);
+    box.className = isError ? 'error' : '';
+  }
+
+  function clearResponse() {
+    const box = document.getElementById('responseBox');
+    box.value = '';
+    box.className = '';
+    setStatus('', 'Idle');
+    showMethod('');
+  }
+
+  async function apiFetch(btnId, method, url, body) {
+    setLoading(btnId, true);
+    setStatus('loading', 'Fetching...');
+    showMethod(method);
+    try {
+      const opts = { method, headers: { 'Content-Type': 'application/json' } };
+      if (body) opts.body = JSON.stringify(body);
+      const res  = await fetch(url, opts);
+      const data = await res.json();
+      displayResponse(data, !res.ok);
+      setStatus(res.ok ? 'ok' : 'error', res.ok ? `200 OK · ${method}` : `${res.status} Error`);
+    } catch (e) {
+      displayResponse('// Error: ' + e.message, true);
+      setStatus('error', 'Request failed');
+    } finally {
+      setLoading(btnId, false);
+    }
+  }
+
+  async function callGetSettings() {
+    try {
+      const { id, token, base } = creds();
+      await apiFetch('btnGetSettings', 'GET',
+        `${base}/waInstance${id}/getSettings/${token}`);
+    } catch(e) { displayResponse('// ' + e.message, true); }
+  }
+
+  async function callGetStateInstance() {
+    try {
+      const { id, token, base } = creds();
+      await apiFetch('btnGetStateInstance', 'GET',
+        `${base}/waInstance${id}/getStateInstance/${token}`);
+    } catch(e) { displayResponse('// ' + e.message, true); }
+  }
+
+  async function callSendMessage() {
+    try {
+      const { id, token, base } = creds();
+      const phone = document.getElementById('msgPhone').value.trim();
+      const text  = document.getElementById('msgText').value.trim();
+      if (!phone) throw new Error('Phone number is required for sendMessage');
+      if (!text)  throw new Error('Message text is required for sendMessage');
+      await apiFetch('btnSendMessage', 'POST',
+        `${base}/waInstance${id}/sendMessage/${token}`,
+        { chatId: `${phone}@c.us`, message: text });
+    } catch(e) { displayResponse('// ' + e.message, true); }
+  }
+
+  async function callSendFileByUrl() {
+    try {
+      const { id, token, base } = creds();
+      const phone = document.getElementById('filePhone').value.trim();
+      const url   = document.getElementById('fileUrl').value.trim();
+      if (!phone) throw new Error('Phone number is required for sendFileByUrl');
+      if (!url)   throw new Error('File URL is required for sendFileByUrl');
+      const fileName = url.split('/').pop() || 'file';
+      await apiFetch('btnSendFile', 'POST',
+        `${base}/waInstance${id}/sendFileByUrl/${token}`,
+        { chatId: `${phone}@c.us`, urlFile: url, fileName });
+    } catch(e) { displayResponse('// ' + e.message, true); }
+  }
+</script>
+</body>
+</html>
